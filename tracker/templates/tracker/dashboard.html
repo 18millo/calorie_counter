@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-semibold text-slate-800">{{ today|date:"l, F j" }}</h2>
+                <span class="text-sm text-slate-500">{{ today|date:"Y" }}</span>
+            </div>
+
+            <div class="grid grid-cols-4 gap-3 mb-6">
+                <div class="bg-orange-50 rounded-xl p-3 text-center">
+                    <div class="text-2xl font-bold text-orange-600">{{ totals.calories }}</div>
+                    <div class="text-xs text-orange-500 font-medium">Calories</div>
+                </div>
+                <div class="bg-blue-50 rounded-xl p-3 text-center">
+                    <div class="text-2xl font-bold text-blue-600">{{ totals.protein }}g</div>
+                    <div class="text-xs text-blue-500 font-medium">Protein</div>
+                </div>
+                <div class="bg-amber-50 rounded-xl p-3 text-center">
+                    <div class="text-2xl font-bold text-amber-600">{{ totals.carbs }}g</div>
+                    <div class="text-xs text-amber-500 font-medium">Carbs</div>
+                </div>
+                <div class="bg-rose-50 rounded-xl p-3 text-center">
+                    <div class="text-2xl font-bold text-rose-600">{{ totals.fat }}g</div>
+                    <div class="text-xs text-rose-500 font-medium">Fat</div>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <h3 class="text-sm font-semibold text-slate-600 uppercase tracking-wide mb-2">Breakfast</h3>
+                    {% if meals.breakfast %}
+                    <div class="space-y-2">
+                        {% for entry in meals.breakfast %}
+                        {% include "tracker/_entry.html" %}
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-sm text-slate-400 italic">No entries</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <h3 class="text-sm font-semibold text-slate-600 uppercase tracking-wide mb-2">Lunch</h3>
+                    {% if meals.lunch %}
+                    <div class="space-y-2">
+                        {% for entry in meals.lunch %}
+                        {% include "tracker/_entry.html" %}
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-sm text-slate-400 italic">No entries</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <h3 class="text-sm font-semibold text-slate-600 uppercase tracking-wide mb-2">Dinner</h3>
+                    {% if meals.dinner %}
+                    <div class="space-y-2">
+                        {% for entry in meals.dinner %}
+                        {% include "tracker/_entry.html" %}
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-sm text-slate-400 italic">No entries</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <h3 class="text-sm font-semibold text-slate-600 uppercase tracking-wide mb-2">Snacks</h3>
+                    {% if meals.snack %}
+                    <div class="space-y-2">
+                        {% for entry in meals.snack %}
+                        {% include "tracker/_entry.html" %}
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-sm text-slate-400 italic">No entries</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="mt-6">
+                <a href="{% url 'log_meal' %}" class="inline-flex items-center gap-1 text-sm font-medium text-primary-600 hover:text-primary-700 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    Log a meal
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+            <h3 class="text-sm font-semibold text-slate-600 uppercase tracking-wide mb-4">This Week</h3>
+            <div class="flex items-end gap-2 h-24">
+                {% for day in last_7 %}
+                <div class="flex-1 flex flex-col items-center gap-1">
+                    <div class="w-full rounded-md" style="height: {{ day.calories|default:0|add:1 }}px; max-height: 80px; background: {% cycle '#6366f1' '#818cf8' '#a5b4fc' '#6366f1' '#818cf8' '#a5b4fc' '#6366f1' %}; opacity: {% widthratio day.calories 2500 100 %}%;"></div>
+                    <span class="text-xs text-slate-500">{{ day.date }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+            <h3 class="text-sm font-semibold text-slate-600 uppercase tracking-wide mb-4">Recent Entries</h3>
+            <div class="space-y-2">
+                {% for entry in recent_entries %}
+                <div class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0">
+                    <div>
+                        <span class="text-sm font-medium text-slate-700">{{ entry.food.name }}</span>
+                        <span class="text-xs text-slate-400 ml-1">{{ entry.amount_g }}g</span>
+                    </div>
+                    <span class="text-sm font-semibold text-slate-600">{{ entry.calories }}</span>
+                </div>
+                {% empty %}
+                <p class="text-sm text-slate-400 italic">No entries yet</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
