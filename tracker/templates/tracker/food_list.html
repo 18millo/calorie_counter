@@ -37,7 +37,10 @@
                     <td class="py-3 px-2 text-sm text-right text-rose-600 hidden sm:table-cell">{{ food.fat_per_100g }}g</td>
                     <td class="py-3 px-2 text-right space-x-2">
                         <a href="{% url 'edit_food' food.pk %}" class="text-xs font-medium text-primary-600 hover:text-primary-700 transition">Edit</a>
-                        <a href="{% url 'delete_food' food.pk %}" class="text-xs font-medium text-red-500 hover:text-red-700 transition" onclick="return confirm('Delete {{ food.name|escapejs }} from the database?')">Delete</a>
+                        <form method="post" action="{% url 'delete_food' food.pk %}" class="inline" onsubmit="return confirm('Delete {{ food.name|escapejs }} from the database?')">
+                            {% csrf_token %}
+                            <button type="submit" class="text-xs font-medium text-red-500 hover:text-red-700 transition">Delete</button>
+                        </form>
                     </td>
                 </tr>
                 {% empty %}

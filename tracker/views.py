@@ -104,24 +104,27 @@ def log_meal(request):
     return render(request, "tracker/log_meal.html", {"foods": foods})
 
 
+@require_POST
 def delete_entry(request, pk):
-    """Delete a single meal entry."""
+    """Delete a single meal entry. POST only for security."""
     entry = get_object_or_404(MealEntry, pk=pk)
     entry.delete()
     messages.success(request, "Entry deleted.")
     return redirect("dashboard")
 
 
+@require_POST
 def delete_food(request, pk):
-    """Delete a food item from the database (cascades to its entries)."""
+    """Delete a food item from the database. POST only for security."""
     food = get_object_or_404(Food, pk=pk)
     food.delete()
     messages.success(request, f'"{food.name}" deleted.')
     return redirect("food_list")
 
 
+@require_POST
 def reset_today(request):
-    """Delete all meal entries for today to reset the daily calorie count."""
+    """Delete all meal entries for today. POST only for security."""
     today = timezone.localdate()
     MealEntry.objects.filter(date=today).delete()
     messages.success(request, "Today's entries have been reset.")

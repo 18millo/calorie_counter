@@ -89,15 +89,28 @@ class ViewTests(TestCase):
         entry = MealEntry.objects.create(
             food=self.food, amount_g=100, meal_type="breakfast", date=date.today()
         )
-        resp = self.client.get(reverse("delete_entry", args=[entry.pk]))
+        resp = self.client.post(reverse("delete_entry", args=[entry.pk]))
         self.assertRedirects(resp, reverse("dashboard"))
         self.assertEqual(MealEntry.objects.count(), 0)
 
+    def test_delete_entry_get_returns_405(self):
+        """GET on delete_entry should return 405 Method Not Allowed."""
+        entry = MealEntry.objects.create(
+            food=self.food, amount_g=100, meal_type="breakfast", date=date.today()
+        )
+        resp = self.client.get(reverse("delete_entry", args=[entry.pk]))
+        self.assertEqual(resp.status_code, 405)
+
     def test_delete_food(self):
         """Deleting a food item removes it and redirects to food list."""
-        resp = self.client.get(reverse("delete_food", args=[self.food.pk]))
+        resp = self.client.post(reverse("delete_food", args=[self.food.pk]))
         self.assertRedirects(resp, reverse("food_list"))
         self.assertFalse(Food.objects.filter(pk=self.food.pk).exists())
+
+    def test_delete_food_get_returns_405(self):
+        """GET on delete_food should return 405 Method Not Allowed."""
+        resp = self.client.get(reverse("delete_food", args=[self.food.pk]))
+        self.assertEqual(resp.status_code, 405)
 
     def test_reset_today(self):
         """Reset removes all of today's meal entries and redirects."""
@@ -107,6 +120,11 @@ class ViewTests(TestCase):
         MealEntry.objects.create(
             food=self.food, amount_g=50, meal_type="lunch", date=date.today()
         )
-        resp = self.client.get(reverse("reset_today"))
+        resp = self.client.post(reverse("reset_today"))
         self.assertRedirects(resp, reverse("dashboard"))
         self.assertEqual(MealEntry.objects.count(), 0)
+
+    def test_reset_today_get_returns_405(self):
+        """GET on reset_today should return 405 Method Not Allowed."""
+        resp = self.client.get(reverse("reset_today"))
+        self.assertEqual(resp.status_code, 405)
