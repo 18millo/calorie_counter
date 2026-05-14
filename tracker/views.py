@@ -3,11 +3,13 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
 from django.db.models import Sum
 from django.contrib import messages
+from django.views.decorators.http import require_POST
 
 from .models import Food, MealEntry
 
 
 def dashboard(request):
+    """Display today's meal entries, totals, weekly chart, and recent entries."""
     today = timezone.localdate()
     entries = MealEntry.objects.filter(date=today).select_related("food")
 
@@ -44,6 +46,7 @@ def dashboard(request):
 
 
 def food_list(request):
+    """Display all food items with optional search filtering."""
     query = request.GET.get("q", "")
     foods = Food.objects.all()
     if query:
@@ -52,6 +55,7 @@ def food_list(request):
 
 
 def add_food(request):
+    """Handle creation of a new food item via form submission."""
     if request.method == "POST":
         name = request.POST.get("name")
         if Food.objects.filter(name__iexact=name).exists():
@@ -70,6 +74,7 @@ def add_food(request):
 
 
 def edit_food(request, pk):
+    """Handle editing an existing food item."""
     food = get_object_or_404(Food, pk=pk)
     if request.method == "POST":
         food.name = request.POST.get("name")
@@ -84,6 +89,7 @@ def edit_food(request, pk):
 
 
 def log_meal(request):
+    """Log a new meal entry linking a food, amount, meal type, and date."""
     foods = Food.objects.all()
     if request.method == "POST":
         food = get_object_or_404(Food, pk=request.POST.get("food"))
@@ -99,7 +105,24 @@ def log_meal(request):
 
 
 def delete_entry(request, pk):
+    """Delete a single meal entry."""
     entry = get_object_or_404(MealEntry, pk=pk)
     entry.delete()
     messages.success(request, "Entry deleted.")
+    return redirect("dashboard")
+
+
+def delete_food(request, pk):
+    """Delete a food item from the database (cascades to its entries)."""
+    food = get_object_or_404(Food, pk=pk)
+    food.delete()
+    messages.success(request, f'"{food.name}" deleted.')
+    return redirect("food_list")
+
+
+def reset_today(request):
+    """Delete all meal entries for today to reset the daily calorie count."""
+    today = timezone.localdate()
+    MealEntry.objects.filter(date=today).delete()
+    messages.success(request, "Today's entries have been reset.")
     return redirect("dashboard")

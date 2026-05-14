@@ -3,6 +3,8 @@ from django.core.validators import MinValueValidator
 
 
 class Food(models.Model):
+    """Represents a food item with its nutritional values per 100g."""
+
     name = models.CharField(max_length=200, unique=True)
     calories_per_100g = models.FloatField(validators=[MinValueValidator(0)])
     protein_per_100g = models.FloatField(default=0, validators=[MinValueValidator(0)])
@@ -17,6 +19,8 @@ class Food(models.Model):
 
 
 class MealEntry(models.Model):
+    """Records a specific meal entry linking a food item to a meal and date."""
+
     class MealType(models.TextChoices):
         BREAKFAST = "breakfast", "Breakfast"
         LUNCH = "lunch", "Lunch"
@@ -35,18 +39,22 @@ class MealEntry(models.Model):
 
     @property
     def calories(self):
+        """Calculate calories based on amount and food's per-100g value."""
         return round(self.food.calories_per_100g * self.amount_g / 100)
 
     @property
     def protein(self):
+        """Calculate protein based on amount and food's per-100g value."""
         return round(self.food.protein_per_100g * self.amount_g / 100, 1)
 
     @property
     def carbs(self):
+        """Calculate carbs based on amount and food's per-100g value."""
         return round(self.food.carbs_per_100g * self.amount_g / 100, 1)
 
     @property
     def fat(self):
+        """Calculate fat based on amount and food's per-100g value."""
         return round(self.food.fat_per_100g * self.amount_g / 100, 1)
 
     def __str__(self):
