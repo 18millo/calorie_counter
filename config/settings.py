@@ -1,12 +1,11 @@
 import os
 from pathlib import Path
 
+import dj_database_url
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.environ.get(
-    "DJANGO_SECRET_KEY",
-    "django-insecure-+3x3r7!@#change-in-production-9u4m2k1s5t",
-)
+SECRET_KEY = os.environ["SECRET_KEY"]
 
 DEBUG = os.environ.get("DJANGO_DEBUG", "True") == "True"
 
@@ -53,14 +52,9 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.environ.get("DB_NAME", "calorie_app"),
-        "USER": os.environ.get("DB_USER", "levi"),
-        "PASSWORD": os.environ.get("DB_PASSWORD", "2962"),
-        "HOST": os.environ.get("DB_HOST", "localhost"),
-        "PORT": os.environ.get("DB_PORT", "5432"),
-    }
+    "default": dj_database_url.config(
+        default=f"postgres://{os.environ.get('DB_USER', 'levi')}:{os.environ.get('DB_PASSWORD', '2962')}@{os.environ.get('DB_HOST', 'localhost')}:{os.environ.get('DB_PORT', '5432')}/{os.environ.get('DB_NAME', 'calorie_app')}"
+    )
 }
 
 AUTH_PASSWORD_VALIDATORS = [
